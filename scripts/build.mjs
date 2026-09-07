@@ -12,6 +12,11 @@ import { readAllTopics, REPO_ROOT } from './content.mjs';
 import { LANGS } from './templates.mjs';
 
 const DIST = resolve(REPO_ROOT, 'dist');
+const OUT = Object.freeze({
+  bundle: 'statz-help.js',        // defines window.StatzHelp
+  inline: 'statz-help-inline.html', // the same, wrapped for pasting into Bubble
+  page: 'statz-help-page.html'    // the standalone public page
+});
 const CORE_CATALOGUE = resolve(REPO_ROOT, '..', 'core', 'json', 'help_topics.js');
 
 /** The core catalogue, when it is cloned alongside. Absent is not an error: the bundle still
@@ -94,18 +99,18 @@ const banner = '/*! statz-help v' + pkg.version + ' | content CC BY 4.0 | code A
 js = banner + '\n' + js;
 
 await mkdir(DIST, { recursive: true });
-await writeFile(resolve(DIST, 'statz-help.js'), js, 'utf8');
+await writeFile(resolve(DIST, OUT.bundle), js, 'utf8');
 
 // `</` has to be broken up or the browser ends the script tag early, exactly as bubblescripts does.
 const inline = '<script>' + js.replace(/<\//g, '<\\/') + '</script>';
-await writeFile(resolve(DIST, 'statz-help-inline.html'), inline, 'utf8');
+await writeFile(resolve(DIST, OUT.inline), inline, 'utf8');
 
 // The standalone page: the same artifact, plus a browsable index and deep links. Emitted here
 // rather than kept as a separate project because it must never drift from the bundle it renders -
 // one build, one content set, three outputs.
 const pageTemplate = await readFile(resolve(REPO_ROOT, 'src', 'page.template.html'), 'utf8');
 const page = substitute(pageTemplate, '/*__RUNTIME__*/', () => js, 'page runtime');
-await writeFile(resolve(DIST, 'statz-help-page.html'), page, 'utf8');
+await writeFile(resolve(DIST, OUT.page), page, 'utf8');
 
 const ids = Object.keys(content);
 console.log('[build] ' + ids.length + ' topic(s) x ' + LANGS.length + ' languages'
@@ -114,3 +119,7 @@ console.log('[build] ' + ids.length + ' topic(s) x ' + LANGS.length + ' language
   + ', ' + Math.round(inline.length / 1024) + ' KB inline'
   + ', ' + Math.round(page.length / 1024) + ' KB page');
 console.log('[build] ' + ids.join(', '));
+
+// Last line, in the shape core's build uses: which files to reach for.
+console.log('Build OK: dist/' + OUT.bundle + ', dist/' + OUT.inline
+  + ' and dist/' + OUT.page);
