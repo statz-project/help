@@ -86,6 +86,13 @@ function substitute(text, pattern, value, what) {
 let js = substitute(template, '/*__CONTENT__*/ {}', () => JSON.stringify(content), 'content');
 js = substitute(js, /\/\*__META__\*\/ \{[^}]*\}/, () => JSON.stringify(meta), 'meta');
 
+// The bundle is a combination of two differently licensed things: the prose from topics/ (CC BY
+// 4.0) and the runtime that serves it (AGPL-3.0). Whoever pastes this file into a page is
+// redistributing both, so the file has to say so on its own - a README they never see cannot.
+const banner = '/*! statz-help v' + pkg.version + ' | content CC BY 4.0 | code AGPL-3.0 | '
+  + 'https://github.com/statz-project/help */';
+js = banner + '\n' + js;
+
 await mkdir(DIST, { recursive: true });
 await writeFile(resolve(DIST, 'statz-help.js'), js, 'utf8');
 

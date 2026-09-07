@@ -107,3 +107,24 @@ line beats a badge that mysteriously does nothing.
 is how the workspace is used — and **skips with a visible message** when it is not. It reports how
 many of the catalogue's topics still have no prose, so the remaining work is in the test output
 rather than in someone's memory.
+
+## Licensing
+
+This repo holds two different kinds of thing, and they are licensed differently.
+
+| What | Where | Licence |
+|---|---|---|
+| The help content | `topics/**` | [CC BY 4.0](./LICENSE.md) |
+| The code that builds and serves it | `scripts/`, `src/`, `test/` | [AGPL-3.0](./LICENSE-CODE), matching `core` |
+
+Creative Commons licences are not meant for software — they carry no patent grant and none of the
+source/object provisions a code licence needs — so the build scripts, the runtime and the page
+template follow the same licence as the rest of Stat-z instead.
+
+The built artifacts in `dist/` are a **combination** of the two: `statz-help.js` carries the prose
+and the runtime in one file, so anyone redistributing it (by pasting it into a page, for instance)
+is redistributing both, under both licences. That is why each build stamps a banner naming them.
+
+Note that AGPL-3.0 covers use over a network: publishing the standalone page means offering the
+corresponding source. The same already applies to the core bundle, which is served to every
+visitor's browser.

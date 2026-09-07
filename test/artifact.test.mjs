@@ -142,3 +142,17 @@ test("topic categories reach the artifact for the page's index", { skip }, () =>
       'unexpected category: ' + category);
   }
 });
+
+test("the bundle names both licences it combines", { skip }, async () => {
+  // The artifact carries CC BY 4.0 prose and AGPL-3.0 code in one file. A recipient who only ever
+  // sees the pasted bundle has nothing else to read, so the banner is the notice.
+  const js = await readFile(resolve(DIST, 'statz-help.js'), 'utf8');
+  const banner = js.slice(0, js.indexOf('\n'));
+  assert.match(banner, /CC BY 4\.0/, 'the content licence must be named');
+  assert.match(banner, /AGPL-3\.0/, 'the code licence must be named');
+  assert.ok(banner.startsWith('/*!'), 'a bang comment survives minifiers that strip the rest');
+
+  const inline = await readFile(resolve(DIST, 'statz-help-inline.html'), 'utf8');
+  assert.ok(inline.includes(banner), 'the inline paste must carry the notice too');
+  assert.ok(pageHtml.includes(banner), 'and so must the standalone page');
+});
