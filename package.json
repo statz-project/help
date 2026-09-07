@@ -1,0 +1,11 @@
+{
+  "name": "statz-help",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "End-user help content about the statistical methods Stat-z runs.",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/"
+  }
+}

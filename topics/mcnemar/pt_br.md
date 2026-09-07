@@ -1,0 +1,23 @@
+---
+id: mcnemar
+lang: pt_br
+title: McNemar
+template: method
+status: published
+---
+
+## O que este teste responde
+
+Compara duas medidas categóricas do mesmo sujeito — antes e depois, dois avaliadores — e responde se houve mudança em uma direção mais do que na outra.
+
+## O que a hipótese nula afirma
+
+Que as mudanças são simétricas: quem passou de "sim" para "não" é tão frequente quanto quem fez o caminho inverso.
+
+## Como ler o p-valor aqui
+
+Em negrito abaixo do alfa, indica mudança sistemática em um dos sentidos. Só os casos **discordantes** informam o teste: quem respondeu igual nas duas medidas não contribui, por mais numeroso que seja.
+
+## Quando desconfiar
+
+Um p não significativo com muitos casos concordantes costuma refletir poucos discordantes, e não estabilidade demonstrada. Com poucos discordantes o Stat-z calcula a probabilidade exata; com mais, usa a aproximação com correção de continuidade.

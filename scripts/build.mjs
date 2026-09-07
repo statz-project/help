@@ -1,0 +1,109 @@
+#!/usr/bin/env node
+// Compiles topics/**.md into a single self-contained script that defines window.StatzHelp, plus
+// the inline <script> form that gets pasted into Bubble. Same shape as the bubblescripts build
+// (repo -> dist -> inline HTML -> own global), minus the bundler: the runtime is one template file
+// and the content is data, so there is nothing to resolve and a content repo whose contributors
+// are writers is better off with no install step at all.
+
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
+import { resolve } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { readAllTopics, REPO_ROOT } from './content.mjs';
+import { LANGS } from './templates.mjs';
+
+const DIST = resolve(REPO_ROOT, 'dist');
+const CORE_CATALOGUE = resolve(REPO_ROOT, '..', 'core', 'json', 'help_topics.js');
+
+/** The core catalogue, when it is cloned alongside. Absent is not an error: the bundle still
+ *  works, it just cannot report which catalogue it matches or group an index by category. */
+async function readCore() {
+  try {
+    const catalogue = (await import(pathToFileURL(CORE_CATALOGUE).href)).default;
+    const categories = {};
+    for (const [id, meta] of Object.entries(catalogue.HELP_TOPICS)) categories[id] = meta.category;
+    return { hash: catalogue.HELP_CATALOGUE_HASH ?? null, categories };
+  } catch {
+    console.warn('[build] core not found alongside this repo; BUILT_AGAINST_HASH and topic '
+      + 'categories will be null.');
+    return { hash: null, categories: null };
+  }
+}
+
+const pkg = JSON.parse(await readFile(resolve(REPO_ROOT, 'package.json'), 'utf8'));
+const { topics, problems } = await readAllTopics();
+
+if (problems.length > 0) {
+  console.error('[build] refusing to build, ' + problems.length + ' problem(s):');
+  for (const p of problems) console.error('  - ' + p);
+  process.exit(1);
+}
+
+// Drafts are written but not shipped, which is what lets the core carry all 30 ids while most of
+// the prose is still unwritten: the panel asks hasTopic() and simply shows no body.
+const published = topics.filter((t) => t.status === 'published');
+const drafts = topics.length - published.length;
+
+/** @type {Record<string, Record<string, {title: string, html: string}>>} */
+const content = {};
+for (const topic of published) {
+  content[topic.id] ??= {};
+  content[topic.id][topic.lang] = { title: topic.title, html: topic.html };
+}
+
+// A topic published in only some languages would silently serve English to the others. The lint
+// already refuses a missing FILE; this refuses a missing PUBLICATION.
+const partial = Object.entries(content)
+  .filter(([, byLang]) => LANGS.some((l) => !byLang[l]))
+  .map(([id]) => id);
+if (partial.length > 0) {
+  console.error('[build] published in some languages only: ' + partial.join(', '));
+  process.exit(1);
+}
+
+const core = await readCore();
+const meta = {
+  version: pkg.version,
+  builtAgainstHash: core.hash,
+  categories: core.categories,
+  builtAt: new Date().toISOString().slice(0, 10)
+};
+
+const template = await readFile(resolve(REPO_ROOT, 'src', 'runtime.template.js'), 'utf8');
+
+// Each substitution is verified to have HAPPENED, not merely to have left no marker behind.
+// Checking for a leftover `__CONTENT__` looks equivalent and is not: rename the placeholder in the
+// template and the marker is gone, the replace matches nothing, and the build cheerfully ships a
+// bundle with no content in it — which is exactly what a mutation of this file produced.
+function substitute(text, pattern, value, what) {
+  const next = text.replace(pattern, value);
+  if (next === text) {
+    throw new Error('[build] the ' + what + ' placeholder was not found; runtime.template.js '
+      + 'changed shape. Refusing to ship a bundle built from an unsubstituted template.');
+  }
+  return next;
+}
+
+let js = substitute(template, '/*__CONTENT__*/ {}', () => JSON.stringify(content), 'content');
+js = substitute(js, /\/\*__META__\*\/ \{[^}]*\}/, () => JSON.stringify(meta), 'meta');
+
+await mkdir(DIST, { recursive: true });
+await writeFile(resolve(DIST, 'statz-help.js'), js, 'utf8');
+
+// `</` has to be broken up or the browser ends the script tag early, exactly as bubblescripts does.
+const inline = '<script>' + js.replace(/<\//g, '<\\/') + '</script>';
+await writeFile(resolve(DIST, 'statz-help-inline.html'), inline, 'utf8');
+
+// The standalone page: the same artifact, plus a browsable index and deep links. Emitted here
+// rather than kept as a separate project because it must never drift from the bundle it renders -
+// one build, one content set, three outputs.
+const pageTemplate = await readFile(resolve(REPO_ROOT, 'src', 'page.template.html'), 'utf8');
+const page = substitute(pageTemplate, '/*__RUNTIME__*/', () => js, 'page runtime');
+await writeFile(resolve(DIST, 'statz-help-page.html'), page, 'utf8');
+
+const ids = Object.keys(content);
+console.log('[build] ' + ids.length + ' topic(s) x ' + LANGS.length + ' languages'
+  + (drafts > 0 ? ', ' + drafts + ' draft file(s) held back' : '')
+  + ', catalogue ' + (meta.builtAgainstHash || 'unknown')
+  + ', ' + Math.round(inline.length / 1024) + ' KB inline'
+  + ', ' + Math.round(page.length / 1024) + ' KB page');
+console.log('[build] ' + ids.join(', '));

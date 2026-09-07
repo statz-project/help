@@ -1,0 +1,228 @@
+<!doctype html>
+<html lang="pt-br">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Stat-z - Ajuda</title>
+<!-- Self-contained on purpose: the runtime, the content and this page's own CSS and JS are all
+     inlined by the build. No fonts, no CDN, no fetch - so it can be hosted anywhere, opened from
+     a file:// path, or dropped into an iframe without anything failing silently. -->
+<style>
+  :root {
+    --ink: #30323D; --accent: #2b59c3; --paper: #ffffff; --ground: #E8E9F3;
+    --line: rgba(48, 50, 61, .14); --muted: rgba(48, 50, 61, .62);
+  }
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; background: var(--ground); color: var(--ink);
+    font: 15px/1.55 -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+  }
+  header {
+    background: var(--paper); border-bottom: 1px solid var(--line);
+    padding: 14px 20px; display: flex; gap: 16px; align-items: baseline; flex-wrap: wrap;
+  }
+  header h1 { font-size: 16px; margin: 0; font-weight: 600; letter-spacing: -.01em; }
+  header .sub { color: var(--muted); font-size: 12px; }
+  .langs { margin-left: auto; display: flex; gap: 4px; }
+  .langs button {
+    font: inherit; font-size: 11px; padding: 3px 9px; border-radius: 11px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--paper); color: var(--ink);
+  }
+  .langs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
+
+  main { max-width: 1040px; margin: 0 auto; padding: 20px; display: grid; gap: 20px; grid-template-columns: 260px 1fr; align-items: start; }
+  @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+
+  nav { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 12px; position: sticky; top: 20px; }
+  nav h2 { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 6px; }
+  nav h2:first-child { margin-top: 0; }
+  nav button {
+    display: block; width: 100%; text-align: left; font: inherit; font-size: 13px;
+    background: none; border: 0; border-radius: 5px; padding: 4px 7px; cursor: pointer; color: var(--ink);
+  }
+  nav button:hover { background: var(--ground); }
+  nav button[aria-current="true"] { background: var(--accent); color: #fff; }
+
+  article { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 20px 24px; min-height: 320px; }
+  article > h2.topic-title { font-size: 20px; margin: 0 0 4px; letter-spacing: -.01em; }
+  article .crumb { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 16px; }
+  .statz-help h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); margin: 18px 0 5px; }
+  .statz-help h2:first-child { margin-top: 0; }
+  .statz-help p { margin: 0 0 10px; }
+  .statz-help ul { margin: 0 0 10px; padding-left: 20px; }
+  .statz-help code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; background: var(--ground); padding: 1px 4px; border-radius: 3px; }
+  .intro { color: var(--muted); }
+  .intro ul { padding-left: 20px; }
+
+  footer { max-width: 1040px; margin: 0 auto; padding: 0 20px 28px; color: var(--muted); font-size: 11px; }
+  a { color: var(--accent); }
+</style>
+</head>
+<body>
+<header>
+  <h1>Stat-z</h1>
+  <span class="sub" id="subtitle"></span>
+  <div class="langs" id="langs"></div>
+</header>
+
+<main>
+  <nav id="index" aria-label="Topics"></nav>
+  <article id="body"></article>
+</main>
+
+<footer id="footer"></footer>
+
+<script>/*__RUNTIME__*/</script>
+<script>
+(function () {
+  'use strict';
+
+  var LANGS = ['pt_br', 'en_us', 'es_es'];
+  var LANG_LABEL = { pt_br: 'PT', en_us: 'EN', es_es: 'ES' };
+
+  // The only prose this page owns. Everything else comes from the help bundle, which is where
+  // wording is reviewed - a page that authored its own copy would be a second source of truth.
+  var UI = {
+    pt_br: {
+      subtitle: 'Ajuda sobre os métodos estatísticos',
+      categories: { method: 'Testes', posthoc: 'Comparações par a par', concept: 'Conceitos', descriptive: 'Resumos descritivos', other: 'Outros' },
+      pick: 'Escolha um tópico ao lado.',
+      about: 'Cada tópico responde quatro perguntas: o que o método faz, o que ele afirma, como ler o resultado e quando desconfiar dele.',
+      missing: 'Tópico não encontrado.',
+      footer: 'Conteúdo de ajuda do Stat-z, versão {v}, gerado em {d}.'
+    },
+    en_us: {
+      subtitle: 'Help on the statistical methods',
+      categories: { method: 'Tests', posthoc: 'Pairwise comparisons', concept: 'Concepts', descriptive: 'Descriptive summaries', other: 'Other' },
+      pick: 'Pick a topic on the left.',
+      about: 'Every topic answers four questions: what the method does, what it claims, how to read the result and when to be suspicious of it.',
+      missing: 'Topic not found.',
+      footer: 'Stat-z help content, version {v}, built on {d}.'
+    },
+    es_es: {
+      subtitle: 'Ayuda sobre los métodos estadísticos',
+      categories: { method: 'Pruebas', posthoc: 'Comparaciones por pares', concept: 'Conceptos', descriptive: 'Resúmenes descriptivos', other: 'Otros' },
+      pick: 'Elija un tema a la izquierda.',
+      about: 'Cada tema responde cuatro preguntas: qué hace el método, qué afirma, cómo leer el resultado y cuándo desconfiar de él.',
+      missing: 'Tema no encontrado.',
+      footer: 'Contenido de ayuda de Stat-z, versión {v}, generado el {d}.'
+    }
+  };
+
+  var CATEGORY_ORDER = ['method', 'posthoc', 'concept', 'descriptive', 'other'];
+
+  var params = new URLSearchParams(location.search);
+  var state = { lang: pickLang(), topic: params.get('topic') || '' };
+
+  function pickLang() {
+    var asked = params.get('lang');
+    if (LANGS.indexOf(asked) !== -1) return asked;
+    // A shared link with no language should open in the reader's, not in the author's.
+    var nav = (navigator.language || '').toLowerCase();
+    if (nav.indexOf('pt') === 0) return 'pt_br';
+    if (nav.indexOf('es') === 0) return 'es_es';
+    if (nav.indexOf('en') === 0) return 'en_us';
+    return 'pt_br';
+  }
+
+  function t() { return UI[state.lang]; }
+
+  function syncUrl() {
+    var next = '?lang=' + state.lang + (state.topic ? '&topic=' + encodeURIComponent(state.topic) : '');
+    history.replaceState(null, '', next);
+  }
+
+  function renderLangs() {
+    var box = document.getElementById('langs');
+    box.textContent = '';
+    LANGS.forEach(function (lang) {
+      var b = document.createElement('button');
+      b.type = 'button';
+      b.textContent = LANG_LABEL[lang];
+      b.setAttribute('aria-pressed', String(lang === state.lang));
+      b.addEventListener('click', function () { state.lang = lang; render(); });
+      box.appendChild(b);
+    });
+  }
+
+  function renderIndex() {
+    var nav = document.getElementById('index');
+    nav.textContent = '';
+    var topics = window.StatzHelp.listTopics(state.lang);
+    var groups = {};
+    topics.forEach(function (topic) {
+      var key = CATEGORY_ORDER.indexOf(topic.category) === -1 ? 'other' : topic.category;
+      (groups[key] = groups[key] || []).push(topic);
+    });
+    CATEGORY_ORDER.forEach(function (category) {
+      var group = groups[category];
+      if (!group) return;
+      group.sort(function (a, b) { return a.title.localeCompare(b.title, state.lang.slice(0, 2)); });
+      var h = document.createElement('h2');
+      h.textContent = t().categories[category];
+      nav.appendChild(h);
+      group.forEach(function (topic) {
+        var b = document.createElement('button');
+        b.type = 'button';
+        b.textContent = topic.title;
+        if (topic.id === state.topic) b.setAttribute('aria-current', 'true');
+        b.addEventListener('click', function () { state.topic = topic.id; render(); });
+        nav.appendChild(b);
+      });
+    });
+  }
+
+  function renderBody() {
+    var article = document.getElementById('body');
+    if (!state.topic) {
+      article.innerHTML = '';
+      var intro = document.createElement('div');
+      intro.className = 'intro';
+      intro.appendChild(el('p', t().pick));
+      intro.appendChild(el('p', t().about));
+      article.appendChild(intro);
+      return;
+    }
+    if (!window.StatzHelp.hasTopic(state.topic, state.lang)) {
+      article.innerHTML = '';
+      article.appendChild(el('p', t().missing));
+      return;
+    }
+    var title = window.StatzHelp.getTopicTitle(state.topic, state.lang);
+    var category = window.StatzHelp.getTopicCategory(state.topic);
+    window.StatzHelp.getTopicHTML(state.topic, state.lang).then(function (html) {
+      article.innerHTML = '';
+      var h = el('h2', title); h.className = 'topic-title';
+      article.appendChild(h);
+      if (category) {
+        var c = el('div', t().categories[category] || category); c.className = 'crumb';
+        article.appendChild(c);
+      }
+      var box = document.createElement('div');
+      box.className = 'statz-help';
+      // The bundle's HTML is generated by the build from Markdown, with all authored text escaped
+      // at that point; nothing here comes from a URL or from a reader.
+      box.innerHTML = html;
+      article.appendChild(box);
+      document.title = title + ' - Stat-z';
+    });
+  }
+
+  function el(tag, text) { var n = document.createElement(tag); n.textContent = text; return n; }
+
+  function render() {
+    document.documentElement.lang = state.lang.replace('_', '-');
+    document.getElementById('subtitle').textContent = t().subtitle;
+    renderLangs();
+    renderIndex();
+    renderBody();
+    document.getElementById('footer').textContent = t().footer
+      .replace('{v}', window.StatzHelp.VERSION).replace('{d}', window.StatzHelp.BUILT_AT);
+    syncUrl();
+  }
+
+  render();
+})();
+</script>
+</body>
+</html>
