@@ -156,3 +156,21 @@ test("the bundle names both licences it combines", { skip }, async () => {
   assert.ok(inline.includes(banner), 'the inline paste must carry the notice too');
   assert.ok(pageHtml.includes(banner), 'and so must the standalone page');
 });
+
+test("the page takes its category order from the bundle", { skip: skipPage }, () => {
+  // Not merely "an order exists": the page must READ the one the core defined. A literal list
+  // here would look identical on screen today and diverge the first time the core reorders.
+  assert.match(pageHtml, /window\.StatzHelp\.CATEGORY_ORDER/,
+    'the page must derive its grouping order from the bundle');
+});
+
+test("the bundle carries an order covering every category present", { skip }, () => {
+  const { help } = built;
+  assert.ok(help.CATEGORY_ORDER.length > 0, 'the order did not reach the artifact');
+  const present = new Set(help.TOPIC_IDS.map((id) => help.getTopicCategory(id)));
+  for (const category of present) {
+    assert.ok(help.CATEGORY_ORDER.includes(category),
+      "category " + category + " has no place in CATEGORY_ORDER, so its topics would fall into "
+      + "the catch-all group on the page");
+  }
+});

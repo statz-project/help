@@ -26,11 +26,15 @@ async function readCore() {
     const catalogue = (await import(pathToFileURL(CORE_CATALOGUE).href)).default;
     const categories = {};
     for (const [id, meta] of Object.entries(catalogue.HELP_TOPICS)) categories[id] = meta.category;
-    return { hash: catalogue.HELP_CATALOGUE_HASH ?? null, categories };
+    return {
+      hash: catalogue.HELP_CATALOGUE_HASH ?? null,
+      categories,
+      categoryOrder: [...(catalogue.HELP_CATEGORY_ORDER || [])]
+    };
   } catch {
     console.warn('[build] core not found alongside this repo; BUILT_AGAINST_HASH and topic '
       + 'categories will be null.');
-    return { hash: null, categories: null };
+    return { hash: null, categories: null, categoryOrder: null };
   }
 }
 
@@ -70,6 +74,7 @@ const meta = {
   version: pkg.version,
   builtAgainstHash: core.hash,
   categories: core.categories,
+  categoryOrder: core.categoryOrder,
   builtAt: new Date().toISOString().slice(0, 10)
 };
 

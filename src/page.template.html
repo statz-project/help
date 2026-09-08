@@ -109,7 +109,10 @@
     }
   };
 
-  var CATEGORY_ORDER = ['method', 'posthoc', 'concept', 'descriptive', 'other'];
+  // The order comes from the bundle, which got it from the core catalogue: the page and the
+  // in-app panel must meet the reader with the same sequence. 'other' is a local tail for a
+  // category the page does not know, which can only happen with a bundle built without the core.
+  var CATEGORY_ORDER = (window.StatzHelp.CATEGORY_ORDER || []).concat(['other']);
 
   var params = new URLSearchParams(location.search);
   var state = { lang: pickLang(), topic: params.get('topic') || '' };

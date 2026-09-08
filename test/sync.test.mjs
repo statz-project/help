@@ -58,3 +58,11 @@ test("the catalogue is ahead of the content, and by how much", { skip }, () => {
   assert.ok(ids.length <= core.HELP_TOPIC_IDS.length);
   assert.equal(LANGS.length, 3);
 });
+
+test("the artifact presents categories in the core's order", { skip }, async () => {
+  let js;
+  try { js = await readFile(resolve(REPO_ROOT, 'dist', 'statz-help.js'), 'utf8'); }
+  catch { return; }
+  assert.ok(js.includes(JSON.stringify(core.HELP_CATEGORY_ORDER)),
+    'dist/ groups categories in a different order than the core does; rebuild');
+});

@@ -27,6 +27,10 @@
 
     TOPIC_IDS: Object.keys(CONTENT),
 
+    /* Presentation order of the categories, taken from the core catalogue at build time so
+       the standalone page and the in-app panel group their badges the same way. */
+    CATEGORY_ORDER: (META.categories && META.categoryOrder) || [],
+
     hasTopic: function (id, lang) {
       return pick(id, lang) !== null;
     },
