@@ -79,7 +79,21 @@ Deep links carry the state:
 
 Both parameters are optional. With no language the page follows the reader's browser and falls back
 to `pt_br`; with no topic it shows the index. Selecting a topic rewrites the URL, so the address bar
-is always a shareable link to what is on screen.
+is always a shareable link to what is on screen. Only `topic` and `lang` are rewritten; any other
+parameter is kept.
+
+### Embedded in the app
+
+A page that embeds this one sets, before the page's script runs:
+
+    <script>window.StatzHelpHost = { lang: "<the signed-in user's language, or empty>" };</script>
+
+The host then owns the language: the page reads the URL's `lang`, then the host's, then the browser,
+shows no language switcher, and never writes `lang` into the URL. It also drops its own "Stat-z"
+title, keeping only the subtitle, since the host's header already names the app; and its sticky
+index clears an 85px floating bar. Stat-z's `help` page does this,
+because its visitors carry the language in `lang` and its signed-in users in their account, never in
+the URL (`dev-docs/pages/AUTHENTICATE.md`, "Language across pages").
 
 The index is grouped by each topic's category, which the build copies from the core catalogue.
 Without the core cloned alongside, the categories are null and the index would flatten into one

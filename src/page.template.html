@@ -56,9 +56,19 @@
 
   footer { max-width: 1040px; margin: 0 auto; padding: 0 20px 28px; color: var(--muted); font-size: 11px; }
   a { color: var(--accent); }
+
+  /* Embedded (window.StatzHelpHost): the host's own header names the app, so this page keeps only
+     its subtitle, on the host's background, and its sticky index clears the host's floating bar. */
+  #statz-help-root.embedded { background: var(--ground); }
+  .embedded header { background: none; border: 0; max-width: 1040px; margin: 0 auto; padding: 20px 20px 0; }
+  .embedded header h1, .embedded .langs { display: none; }
+  .embedded header .sub { font-size: 13px; }
+  .embedded nav { top: 105px; }
+  .embedded nav, .embedded article { background: #F8F9FA; } /* the app's white */
 </style>
 </head>
 <body>
+<div id="statz-help-root">
 <header>
   <h1>Stat-z</h1>
   <span class="sub" id="subtitle"></span>
@@ -71,6 +81,7 @@
 </main>
 
 <footer id="footer"></footer>
+</div>
 
 <script>/*__RUNTIME__*/</script>
 <script>
@@ -114,12 +125,21 @@
   // category the page does not know, which can only happen with a bundle built without the core.
   var CATEGORY_ORDER = (window.StatzHelp.CATEGORY_ORDER || []).concat(['other']);
 
+  // Set by a page that embeds this one (the Bubble app's help page), before this script runs:
+  //   window.StatzHelpHost = { lang: "<the signed-in user's language, or empty>" }
+  // The host then owns the language. Its visitors carry it in the URL's lang, its signed-in users
+  // in their account and never in the URL, so this page only reads it: no switcher, and no lang
+  // written to the address bar.
+  var HOST = window.StatzHelpHost || null;
+  if (HOST) document.getElementById('statz-help-root').className = 'embedded';
+
   var params = new URLSearchParams(location.search);
   var state = { lang: pickLang(), topic: params.get('topic') || '' };
 
   function pickLang() {
     var asked = params.get('lang');
     if (LANGS.indexOf(asked) !== -1) return asked;
+    if (HOST && LANGS.indexOf(HOST.lang) !== -1) return HOST.lang;
     // A shared link with no language should open in the reader's, not in the author's.
     var nav = (navigator.language || '').toLowerCase();
     if (nav.indexOf('pt') === 0) return 'pt_br';
@@ -130,14 +150,19 @@
 
   function t() { return UI[state.lang]; }
 
+  // Rewrites only this page's own parameters and keeps the rest (a host's debug_mode, say).
   function syncUrl() {
-    var next = '?lang=' + state.lang + (state.topic ? '&topic=' + encodeURIComponent(state.topic) : '');
-    history.replaceState(null, '', next);
+    var next = new URLSearchParams(location.search);
+    if (state.topic) next.set('topic', state.topic); else next.delete('topic');
+    if (!HOST) next.set('lang', state.lang);
+    var query = next.toString();
+    history.replaceState(history.state, '', location.pathname + (query ? '?' + query : '') + location.hash);
   }
 
   function renderLangs() {
     var box = document.getElementById('langs');
     box.textContent = '';
+    if (HOST) return;
     LANGS.forEach(function (lang) {
       var b = document.createElement('button');
       b.type = 'button';
