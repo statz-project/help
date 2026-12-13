@@ -8,8 +8,8 @@
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
-import { readAllTopics, REPO_ROOT } from './content.mjs';
-import { LANGS } from './templates.mjs';
+import { readAllTopics, readQuickstart, quickstartPayload, REPO_ROOT } from './content.mjs';
+import { LANGS, EXAMPLE_LABELS, QUICKSTART_LABELS } from './templates.mjs';
 
 const DIST = resolve(REPO_ROOT, 'dist');
 const OUT = Object.freeze({
@@ -18,6 +18,7 @@ const OUT = Object.freeze({
   page: 'statz-help-page.html'    // the standalone public page
 });
 const CORE_CATALOGUE = resolve(REPO_ROOT, '..', 'core', 'json', 'help_topics.js');
+const CORE_PRACTICE = resolve(REPO_ROOT, '..', 'core', 'scripts', 'dev', 'practice-run.mjs');
 
 /** The core catalogue, when it is cloned alongside. Absent is not an error: the bundle still
  *  works, it just cannot report which catalogue it matches or group an index by category. */
@@ -40,6 +41,11 @@ async function readCore() {
 
 const pkg = JSON.parse(await readFile(resolve(REPO_ROOT, 'package.json'), 'utf8'));
 const { topics, problems } = await readAllTopics();
+// The Quick start (HELP_SYSTEM.md, stage 4) is checked with the topics: one refusal, one list.
+const qs = await readQuickstart();
+problems.push(...qs.problems);
+const { quickstart, problems: qsProblems } = quickstartPayload(qs.steps, qs.images, QUICKSTART_LABELS);
+problems.push(...qsProblems);
 
 if (problems.length > 0) {
   console.error('[build] refusing to build, ' + problems.length + ' problem(s):');
@@ -67,6 +73,40 @@ const partial = Object.entries(content)
 if (partial.length > 0) {
   console.error('[build] published in some languages only: ' + partial.join(', '));
   process.exit(1);
+}
+
+// The examples (HELP_SYSTEM.md, stage 3): the core runs each on the practice data and renders the
+// Element's table, so no number is typed here. Page only, so the panel's bundle stays as it was.
+// Without the core there are none, and the page shows the four sections, as before.
+const examples = await buildExamples();
+
+async function buildExamples() {
+  let practice;
+  try {
+    practice = await import(pathToFileURL(CORE_PRACTICE).href);
+  } catch {
+    console.warn('[build] core practice data not found alongside this repo; the page will carry no examples.');
+    return null;
+  }
+  const expected = Object.keys(practice.PRACTICE_EXAMPLES).sort();
+  const written = [...new Set(published.filter((t) => t.example !== null).map((t) => t.id))].sort();
+  // Both ways: an example with no prose is a bare table, and prose with no example has no table.
+  const missing = expected.filter((id) => !written.includes(id));
+  const extra = written.filter((id) => !expected.includes(id));
+  if (missing.length > 0 || extra.length > 0) {
+    console.error('[build] example sections out of step with the core\'s PRACTICE_EXAMPLES:'
+      + (missing.length ? ' missing in ' + missing.join(', ') + '.' : '')
+      + (extra.length ? ' no example in the core for ' + extra.join(', ') + '.' : ''));
+    process.exit(1);
+  }
+  /** @type {Record<string, Record<string, {prose: string, predictors: string[], responses: string[], table: string, sameAs: string | null}>>} */
+  const topicsOut = {};
+  for (const topic of published.filter((t) => t.example !== null)) {
+    const view = practice.practiceExampleView(topic.id, topic.lang);
+    topicsOut[topic.id] ??= {};
+    topicsOut[topic.id][topic.lang] = { prose: topic.example, ...view };
+  }
+  return { labels: EXAMPLE_LABELS, topics: topicsOut };
 }
 
 const core = await readCore();
@@ -114,7 +154,13 @@ await writeFile(resolve(DIST, OUT.inline), inline, 'utf8');
 // rather than kept as a separate project because it must never drift from the bundle it renders -
 // one build, one content set, three outputs.
 const pageTemplate = await readFile(resolve(REPO_ROOT, 'src', 'page.template.html'), 'utf8');
-const page = substitute(pageTemplate, '/*__RUNTIME__*/', () => js, 'page runtime');
+let page = substitute(pageTemplate, '/*__RUNTIME__*/', () => js, 'page runtime');
+// `</` broken up as in the inline form: the tables carry closing tags.
+page = substitute(page, '/*__EXAMPLES__*/ null',
+  () => JSON.stringify(examples).replace(/<\//g, '<\\/'), 'page examples');
+// The Quick start: page only, as the examples.
+page = substitute(page, '/*__QUICKSTART__*/ null',
+  () => JSON.stringify(quickstart).replace(/<\//g, '<\\/'), 'page quick start');
 await writeFile(resolve(DIST, OUT.page), page, 'utf8');
 
 const ids = Object.keys(content);
@@ -122,7 +168,9 @@ console.log('[build] ' + ids.length + ' topic(s) x ' + LANGS.length + ' language
   + (drafts > 0 ? ', ' + drafts + ' draft file(s) held back' : '')
   + ', catalogue ' + (meta.builtAgainstHash || 'unknown')
   + ', ' + Math.round(inline.length / 1024) + ' KB inline'
-  + ', ' + Math.round(page.length / 1024) + ' KB page');
+  + ', ' + Math.round(page.length / 1024) + ' KB page'
+  + ', ' + (examples ? Object.keys(examples.topics).length : 0) + ' example(s)'
+  + ', ' + (quickstart ? quickstart.order.length : 0) + ' quick start step(s)');
 console.log('[build] ' + ids.join(', '));
 
 // Last line, in the shape core's build uses: which files to reach for.

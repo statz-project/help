@@ -21,3 +21,7 @@ Ler "não significativo" como "não há diferença". Com poucos casos, essa leit
 ## Quando desconfiar
 
 Desconfie também na direção oposta: com poucos casos, um p pequeno costuma vir acompanhado de um intervalo de confiança largo, ou seja, a diferença existe mas o seu tamanho permanece impreciso. Um grupo com um único caso não tem dispersão e distorce qualquer comparação.
+
+## Exemplo com a planilha de prática
+
+Conte os eventos adversos antes de ler o p-valor: só um punhado na tabela inteira, todos em um grupo. Mesmo uma divisão tão desigual deixa o p acima do alfa, porque tão poucos eventos poderiam ter ocorrido assim apenas devido ao acaso, e não a um efeito real. O resultado diz que esta amostra não conseguiu distinguir, não que os grupos são parecidos.

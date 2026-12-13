@@ -21,3 +21,7 @@ Se lee como el chi-cuadrado, en negrita por debajo del alfa. Como el p procede d
 ## Cuándo desconfiar
 
 Stat-z usa Fisher cuando la tabla es 2×2 y algún recuento esperado queda por debajo de 5. Eso resuelve la aproximación, no la escasez: con pocos casos el intervalo de confianza de la razón de momios suele ser demasiado ancho para sostener una conclusión práctica, por pequeño que sea el p.
+
+## Ejemplo con la hoja de práctica
+
+Los eventos adversos son raros y un grupo no tiene ninguno, así que algunos conteos esperados son demasiado pequeños para el chi-cuadrado y Stat-z usa la prueba exacta de Fisher. Aquí el valor p queda por encima del alfa, por eso no está en negrita: con tan pocos eventos, la diferencia observada entre los grupos (hubo más eventos adversos en el grupo intervención) puede deberse al azar. Eso no prueba que los grupos sean iguales, solo que una muestra tan pequeña no permite decirlo.

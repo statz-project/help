@@ -16,8 +16,12 @@ That every group has the same population mean, and that the spread among the obs
 
 ## How to read the p-value here
 
-Below the element's alpha, a bold p-value says the groups are not all alike — without naming the pair responsible. That is why Stat-z adds the Tukey table when this happens: it compares the pairs, and it is where you read which difference carries the result.
+Below the element's alpha, a bold p-value says the groups are not all alike — without naming the pair responsible. That is why Stat-z adds Tukey's comparisons to the footer when this happens: they compare the pairs and show which difference carries the result.
 
 ## When to be suspicious
 
-Stat-z only uses ANOVA when every group passes the normality check and their variances are comparable; when the variances differ it switches to Welch's ANOVA automatically. A group that is very small or very spread out pulls the result more than its size suggests, so compare the standard deviations in the table as well.
+Stat-z only uses ANOVA when every group passes the normality check and their variances are comparable; when the variances differ it switches to Welch's ANOVA automatically, or to Kruskal-Wallis when a group fails the normality check. A group that is very small or very spread out pulls the result more than its size suggests, so compare the standard deviations in the table as well.
+
+## Example with the practice spreadsheet
+
+One column per income band, the response, and the pressure at visit 1 in the bold row. A significant p-value says that at least one band's mean differs from the others, not which one. The footer answers that: it lists the pairs of bands that differ, from Tukey's comparisons.

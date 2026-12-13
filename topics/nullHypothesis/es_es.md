@@ -21,3 +21,7 @@ Una prueba nunca demuestra la hipótesis nula. "No significativo" quiere decir q
 ## Cuándo desconfiar
 
 Desconfíe de conclusiones redactadas como "los grupos son iguales" a partir de un p alto. Lo que puede afirmarse es que la diferencia, si existe, no fue detectable con esta muestra.
+
+## Ejemplo con la hoja de práctica
+
+Es el ejemplo de la prueba exacta de Fisher. Su hipótesis nula es que un evento adverso es tan frecuente en un grupo como en el otro, y el valor p responde a ella. Aquí el p queda por encima del alfa y no está en negrita: los datos no aportaron evidencia suficiente contra la hipótesis nula. Eso no muestra que los grupos sean iguales: la diferencia observada (hubo más eventos adversos en el grupo intervención) puede deberse al azar, y la tabla tampoco puede descartarla.

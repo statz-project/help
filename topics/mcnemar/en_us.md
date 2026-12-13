@@ -21,3 +21,9 @@ Bold below the alpha means change is systematic in one direction. Only the **dis
 ## When to be suspicious
 
 A non-significant p alongside many concordant cases usually reflects few discordant ones rather than demonstrated stability. With few discordant cases Stat-z computes the exact probability; above that it uses the approximation with a continuity correction.
+
+## Example with the practice spreadsheet
+
+The same people answering the same question at two visits: whether they walk 150 minutes a week. Each column is a visit, and its percentages are of that visit. McNemar looks only at the people whose answer changed, and asks whether more changed one way than the other: here, many more started walking than stopped.
+
+The n is the number of people who answered at both moments: someone who answered at the first and not at the second is left out of the analysis, as there is no before and after to compare.

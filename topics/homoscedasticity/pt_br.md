@@ -21,3 +21,7 @@ Tratá-la como um detalhe técnico. Dispersões muito diferentes costumam ser um
 ## Quando desconfiar
 
 Compare os desvios-padrão exibidos antes de concluir pelo p-valor. Se um grupo é muito mais disperso que os outros, descrever a comparação apenas pelas médias esconde a parte mais interessante dos dados.
+
+## Exemplo com a planilha de prática
+
+É o exemplo da ANOVA de Welch. Compare os desvios-padrão na linha Média ± DP: eles crescem da área urbana para a rural, então as dispersões não são da mesma ordem. O Stat-z percebeu isso e usou a ANOVA de Welch, nomeada no rodapé, no lugar da ANOVA comum. A dispersão crescente também é um achado: as distâncias variam muito mais na área rural.

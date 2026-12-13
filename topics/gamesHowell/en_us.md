@@ -16,8 +16,12 @@ For each pair, that the two groups have the same mean — Tukey’s hypothesis, 
 
 ## How to read the p-value here
 
-It reads as Tukey does: one corrected p per row. Because each pair uses its own spread, a pair of homogeneous groups can turn significant here where Tukey said otherwise, and a pair including a very scattered group can come out more conservative.
+It reads as Tukey does: one corrected p per pair. Because each pair uses its own spread, a pair of homogeneous groups can turn significant here where Tukey said otherwise, and a pair including a very scattered group can come out more conservative.
 
 ## When to be suspicious
 
-The table only appears after a significant Welch ANOVA. If the variances really were comparable, Stat-z would never reach here — it would have chosen ANOVA and Tukey. Seeing this table is itself a sign that the groups differ in spread.
+The comparisons only appear after a significant Welch ANOVA. If the variances really were comparable, Stat-z would never reach here — it would have chosen ANOVA and Tukey. Seeing these comparisons is itself a sign that the groups differ in spread.
+
+## Example with the practice spreadsheet
+
+This is the Welch's ANOVA example: the areas in the columns and the distance to a park in the bold row, whose spread grows from urban to rural. With unequal variances, Stat-z compares the pairs with Games-Howell instead of Tukey; the footer lists the pairs that differ, each with its p-value.

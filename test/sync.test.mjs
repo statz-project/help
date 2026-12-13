@@ -66,3 +66,16 @@ test("the artifact presents categories in the core's order", { skip }, async () 
   assert.ok(js.includes(JSON.stringify(core.HELP_CATEGORY_ORDER)),
     'dist/ groups categories in a different order than the core does; rebuild');
 });
+
+// The examples' prose and the core's examples, both ways: prose with no example has no table, and
+// an example with no prose is a bare table. The build refuses the same mismatch.
+const PRACTICE = resolve(REPO_ROOT, '..', 'core', 'scripts', 'dev', 'practice-data.mjs');
+const practice = await import('file://' + PRACTICE.replace(/\\/g, '/')).catch(() => null);
+
+test("the topics with an example section are exactly the core's practice examples", { skip: practice ? false : 'core not cloned alongside' }, () => {
+  const expected = Object.keys(practice.PRACTICE_EXAMPLES).sort();
+  for (const lang of LANGS) {
+    const written = topics.filter((t) => t.lang === lang && t.example !== null).map((t) => t.id).sort();
+    assert.deepEqual(written, expected, lang);
+  }
+});

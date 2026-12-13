@@ -21,3 +21,7 @@ A leitura é a do qui-quadrado, em negrito abaixo do alfa. Como o p vem de uma c
 ## Quando desconfiar
 
 O Stat-z usa Fisher quando a tabela é 2×2 e alguma contagem esperada fica abaixo de 5. Ele resolve a aproximação, não a escassez: com poucos casos o intervalo de confiança da razão de chances costuma ser largo demais para sustentar uma conclusão prática, ainda que o p seja pequeno.
+
+## Exemplo com a planilha de prática
+
+Eventos adversos são raros e um grupo não tem nenhum, então algumas contagens esperadas são pequenas demais para o qui-quadrado e o Stat-z usa o teste exato de Fisher. Aqui o p-valor fica acima do alfa, por isso não está em negrito: com tão poucos eventos, a diferença observada entre os grupos (houve mais eventos adversos no grupo intervenção) pode ser devida ao acaso. Isso não prova que os grupos são iguais, só que uma amostra tão pequena não permite dizer.

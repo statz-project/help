@@ -21,3 +21,7 @@ Treating it as a technicality. Very different spreads are usually a finding in t
 ## When to be suspicious
 
 Compare the displayed standard deviations before concluding from the p-value. If one group is far more scattered than the rest, describing the comparison by means alone hides the more interesting part of the data.
+
+## Example with the practice spreadsheet
+
+This is the Welch's ANOVA example. Compare the standard deviations in the Mean ± SD row: they grow from urban to rural, so the spreads are not of the same order. Stat-z noticed it and ran Welch's ANOVA, named in the footer, instead of the ordinary ANOVA. The growing spread is a finding too: distances vary far more in rural areas.

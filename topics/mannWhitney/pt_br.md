@@ -21,3 +21,9 @@ A leitura é a mesma do teste t: a probabilidade de um contraste ao menos tão e
 ## Quando desconfiar
 
 O Stat-z escolhe Mann-Whitney quando ao menos um dos grupos falha no teste de normalidade, o que é frequente em amostras pequenas. Com poucos valores por grupo, o menor p-valor que o teste consegue produzir já é alto: um resultado não significativo aqui costuma significar dados insuficientes, e não ausência de diferença.
+
+## Exemplo com a planilha de prática
+
+As colunas são os grupos e a linha em negrito são os minutos de caminhada, uma variável assimétrica: poucas pessoas caminham muito mais que as demais, os valores não passam na verificação de normalidade e o Stat-z usa Mann-Whitney no lugar do t. O p-valor compara as posições de cada grupo no ordenamento, não as médias.
+
+Abaixo, Mediana ± IQR descreve cada grupo, e Média ± DP vem logo depois, para comparar. A média fica bem acima da mediana, puxada por quem caminha muito mais que os demais dentro do grupo. A linha n dá o tamanho de cada grupo. As três vêm de Estatísticas (por grupo), nas opções do Elemento.

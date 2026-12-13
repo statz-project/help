@@ -21,3 +21,7 @@ Somar as porcentagens esperando 100%. Cada item é independente dos demais: quem
 ## Quando desconfiar
 
 Itens marcados por pouquíssimos casos entram como grupos minúsculos; a opção de contagem mínima existe para deixá-los de fora. Cada item expandido é um teste a mais, então valem aqui os cuidados de comparações múltiplas.
+
+## Exemplo com a planilha de prática
+
+Condições de saúde é uma coluna de lista: uma célula pode ter várias condições. O Stat-z a expande em um par de linhas sim/não por condição, cada uma com o nome da coluna, e compara os grupos em cada condição com seu próprio teste e seu próprio p-valor. Quem tem duas condições conta em dois blocos, então os blocos não somam o número de pessoas. Quatro condições são quatro testes: leia um p em negrito com o cuidado das comparações múltiplas.

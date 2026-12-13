@@ -12,7 +12,7 @@ Cada prueba tiene una probabilidad de señalar una diferencia inexistente. Al ha
 
 ## Cómo leerlo aquí
 
-Las tablas post-hoc ya vienen corregidas: Tukey y Games-Howell corrigen por construcción, y Dunn aplica el método elegido en `adjust_kruskal`. Los valores p de esas filas ya tienen en cuenta cuántas comparaciones se hicieron.
+Las comparaciones post-hoc, en el pie de la tabla, ya vienen corregidas: Tukey y Games-Howell corrigen por construcción, y Dunn aplica el método elegido en Ajuste post-hoc (Kruskal), en el panel de opciones del Elemento. Sus valores p ya tienen en cuenta cuántas comparaciones se hicieron.
 
 ## Error común
 
@@ -21,3 +21,7 @@ Creer que la corrección está mal porque la ANOVA fue significativa y ningún p
 ## Cuándo desconfiar
 
 La corrección cubre los pares dentro de **un** análisis. Si compara muchas relaciones en el mismo elemento, o repite el elemento con distintos recortes hasta que algo resulte significativo, ninguna corrección automática cubre eso.
+
+## Ejemplo con la hoja de práctica
+
+Es el ejemplo del ANOVA. El valor p en la fila en negrita dice que algún nivel de ingresos difiere; el pie de la tabla lista entonces los pares que difieren, según las comparaciones de Tukey. El valor p de cada par ya viene corregido por los tres pares comparados, así que puede leerse contra el alfa tal como está.

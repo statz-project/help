@@ -12,7 +12,7 @@ Every test carries a chance of flagging a difference that is not there. Run seve
 
 ## How to read it here
 
-The post-hoc tables arrive corrected: Tukey and Games-Howell correct by construction, and Dunn applies the method chosen in `adjust_kruskal`. The p-values in those rows already account for how many comparisons were made.
+The post-hoc comparisons, in the footer, arrive corrected: Tukey and Games-Howell correct by construction, and Dunn applies the method chosen in Post-hoc adjustment (Kruskal), in the Element's options panel. Their p-values already account for how many comparisons were made.
 
 ## Common misreading
 
@@ -21,3 +21,7 @@ Thinking the correction is wrong because the ANOVA was significant and no pair s
 ## When to be suspicious
 
 The correction covers the pairs within **one** analysis. If you compare many relationships in the same element, or repeat the element on different subsets until something turns significant, no automatic correction covers that.
+
+## Example with the practice spreadsheet
+
+This is the ANOVA example. The p-value on the bold row says some income band differs; the footer then lists the pairs that do, from Tukey's comparisons. Each pair's p-value is already corrected for the three pairs compared, so it can be read against the alpha as it is.

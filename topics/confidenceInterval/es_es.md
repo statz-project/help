@@ -16,8 +16,12 @@ El nivel sigue al alfa del elemento: con 0,05 el intervalo es del 95%, con 0,10 
 
 ## Error común
 
-Leer el intervalo como "hay un 95% de probabilidad de que el valor verdadero esté aquí". La afirmación correcta es sobre el procedimiento: los intervalos construidos así contienen el valor verdadero en el 95% de las muestras.
+Leer el intervalo como "hay un 95% de probabilidad de que el valor verdadero esté aquí". La afirmación correcta es sobre el procedimiento: si el estudio se repitiera muchas veces, los intervalos construidos así contendrían el valor verdadero el 95% de las veces.
 
 ## Cuándo desconfiar
 
 Un intervalo ancho es un aviso, incluso con un p pequeño: la diferencia existe, pero su tamaño sigue siendo incierto. Conviene informar el intervalo más que el p cuando la decisión depende de cuánto vale el efecto en la práctica.
+
+## Ejemplo con la hoja de práctica
+
+Es el ejemplo de la correlación de Pearson. Debajo de r, el IC da el rango de correlaciones compatibles con los datos: queda lejos del cero, como dice el valor p en negrita, pero es ancho, de una relación modesta a una fuerte. Con más personas se estrecharía. Su nivel sigue el alfa del Elemento.

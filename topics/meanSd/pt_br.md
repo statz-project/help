@@ -16,8 +16,12 @@ Serve para descrever grupos aproximadamente simétricos, e é o resumo que acomp
 
 ## Equívoco comum
 
-Tratar "média ± DP" como um intervalo em que os casos estão. Ele não é um intervalo de confiança nem um mínimo-máximo: cerca de um terço dos valores costuma cair fora dele em uma distribuição normal.
+Tratar "média ± DP" como um intervalo em que os casos estão. Ele não é um intervalo de confiança nem um mínimo-máximo: cerca de um terço dos valores costuma cair fora dele em uma distribuição normal. Entenda-o como uma faixa em que os valores são mais frequentemente encontrados.
 
 ## Quando desconfiar
 
 Alguns valores extremos deslocam média e desvio ao mesmo tempo, e um resumo simétrico esconde uma distribuição assimétrica. Nesses casos, mediana e IQR descrevem melhor o grupo.
+
+## Exemplo com a planilha de prática
+
+Aqui, a tabela é descritiva: sem grupos e sem p-valor, só um resumo de cada variável. A idade e a pressão na visita 1 são razoavelmente simétricas: a média fica perto do meio entre o mínimo e o máximo, e Média ± DP as descreve bem. A linha n, o número de pessoas com valor, não vem no padrão do app: acrescente-a em Estatísticas (univariado), nas opções do Elemento.

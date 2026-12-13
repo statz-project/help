@@ -21,3 +21,7 @@ Adding the percentages up and expecting 100%. Each item is independent of the ot
 ## When to be suspicious
 
 Items ticked by very few cases arrive as tiny groups; the minimum-count option exists to leave them out. Every expanded item is one more test, so the multiple-comparison cautions apply here too.
+
+## Example with the practice spreadsheet
+
+Health conditions is a list column: one cell can hold several conditions. Stat-z expands it into one yes/no pair of rows per condition, each named after the column, and compares the groups on each condition with its own test and its own p-value. Someone with two conditions counts in two blocks, so the blocks do not add up to the number of people. Four conditions are four tests: read a bold p with the care multiple comparisons ask.

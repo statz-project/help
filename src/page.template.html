@@ -30,21 +30,35 @@
   }
   .langs button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: #fff; }
 
-  main { max-width: 1040px; margin: 0 auto; padding: 20px; display: grid; gap: 20px; grid-template-columns: 260px 1fr; align-items: start; }
-  @media (max-width: 760px) { main { grid-template-columns: 1fr; } }
+  /* minmax(0, ...): a plain 1fr never narrows below its content, so a wide table would widen the
+     page past a phone's screen instead of scrolling inside its own box. */
+  main { max-width: 1040px; margin: 0 auto; padding: 20px; display: grid; gap: 20px; grid-template-columns: 260px minmax(0, 1fr); align-items: start; }
+  @media (max-width: 760px) { main { grid-template-columns: minmax(0, 1fr); } }
 
-  nav { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 12px; position: sticky; top: 20px; }
+  /* Sticky, and never taller than the screen: the topics' index (some 30 links) is, and a sticky
+     box taller than the screen cannot stay in view; it scrolls inside its own box instead. */
+  nav { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 12px; position: sticky; top: 20px; max-height: calc(100vh - 40px); overflow-y: auto; }
+  /* Its scrollbar, thin and light: a guide at the edge, not a second frame. */
+  nav { scrollbar-width: thin; scrollbar-color: var(--line) transparent; }
+  nav::-webkit-scrollbar { width: 6px; }
+  nav::-webkit-scrollbar-track { background: transparent; }
+  nav::-webkit-scrollbar-thumb { background: var(--line); border-radius: 3px; }
+  nav::-webkit-scrollbar-thumb:hover { background: var(--muted); }
   nav h2 { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); margin: 14px 0 6px; }
   nav h2:first-child { margin-top: 0; }
-  nav button {
-    display: block; width: 100%; text-align: left; font: inherit; font-size: 13px;
-    background: none; border: 0; border-radius: 5px; padding: 4px 7px; cursor: pointer; color: var(--ink);
+  nav a {
+    display: block; font-size: 13px; text-decoration: none;
+    border-radius: 5px; padding: 4px 7px; color: var(--ink);
   }
-  nav button:hover { background: var(--ground); }
-  nav button[aria-current="true"] { background: var(--accent); color: #fff; }
+  nav a:hover { background: var(--ground); }
+  nav a[aria-current="page"] { background: var(--accent); color: #fff; }
 
-  article { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 20px 24px; min-height: 320px; }
-  article > h2.topic-title { font-size: 20px; margin: 0 0 4px; letter-spacing: -.01em; }
+  /* The article is a column of cards: the topic (what the app's panel also shows), then its
+     example (what only this page shows), apart so a reader from the panel sees where the new
+     part begins. */
+  article { display: flex; flex-direction: column; gap: 20px; min-width: 0; }
+  .card { background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 20px 24px; min-width: 0; }
+  .card > h2.topic-title { font-size: 20px; margin: 0 0 4px; letter-spacing: -.01em; }
   article .crumb { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .06em; margin-bottom: 16px; }
   .statz-help h2 { font-size: 11px; text-transform: uppercase; letter-spacing: .05em; color: var(--accent); margin: 18px 0 5px; }
   .statz-help h2:first-child { margin-top: 0; }
@@ -52,6 +66,30 @@
   .statz-help ul { margin: 0 0 10px; padding-left: 20px; }
   .statz-help code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: .88em; background: var(--ground); padding: 1px 4px; border-radius: 3px; }
   .intro { color: var(--muted); }
+
+  /* The example: the prose, the columns in their roles, then the Element's table as the core's
+     exporter writes it (its markup is the app's; only the look is this page's). */
+  .example .roles { font-size: 13px; color: var(--muted); margin: 0 0 10px; }
+  .example .roles b { color: var(--ink); font-weight: 600; }
+  .example-table { overflow-x: auto; margin-bottom: 10px; }
+  .example-table table { border-collapse: collapse; font-size: 13px; min-width: 100%; }
+  .example-table th, .example-table td { border-bottom: 1px solid var(--line); padding: 6px 10px; text-align: left; vertical-align: top; }
+  .example-table th { font-weight: 600; background: var(--ground); }
+  /* As in the app (bubblescripts/styles/styles.html): labels left, values centred, so a value
+     that wraps in a narrow column still reads as one. The footer is a single cell, a first child. */
+  .example-table tr > :not(:first-child) { text-align: center; }
+  .example-table tfoot td { border: 0; font-size: 12px; color: var(--muted); padding-top: 8px; }
+  .example .practice { font-size: 13px; margin: 0; }
+  .example .same-as { font-size: 13px; margin: 0 0 10px; }
+
+  /* The Quick start: one card per step, on one screen, the index linking to each. The scroll
+     margin keeps a card's title clear of the top (of the host's floating bar, when embedded). */
+  .card.step { scroll-margin-top: 20px; }
+  #body { scroll-margin-top: 20px; }
+  .card.step > h2.topic-title { margin-bottom: 10px; }
+  .card.step img { display: block; max-width: 100%; height: auto; margin-top: 12px; border: 1px solid var(--line); border-radius: 6px; }
+  .card.qs-intro p { margin: 0 0 8px; }
+  .card.qs-intro p:last-child { margin-bottom: 0; }
   .intro ul { padding-left: 20px; }
 
   footer { max-width: 1040px; margin: 0 auto; padding: 0 20px 28px; color: var(--muted); font-size: 11px; }
@@ -63,8 +101,20 @@
   .embedded header { background: none; border: 0; max-width: 1040px; margin: 0 auto; padding: 20px 20px 0; }
   .embedded header h1, .embedded .langs { display: none; }
   .embedded header .sub { font-size: 13px; }
-  .embedded nav { top: 105px; }
-  .embedded nav, .embedded article { background: #F8F9FA; } /* the app's white */
+  .embedded nav { top: 105px; max-height: calc(100vh - 125px); }
+  /* A sticky box sticks to its nearest ancestor whose overflow is not visible, scrolling or not.
+     Bubble's HTML element clips (overflow: hidden): the index stuck to that box, which never
+     scrolls, so it scrolled away with the page and sat 105px below the box's top, under the
+     article's (test 10, 2026-12-13). The page fits its content, so nothing is clipped anyway. */
+  .bubble-element.HTML:has(#statz-help-root) { overflow: visible !important; }
+  .embedded .card.step { scroll-margin-top: 110px; }
+  .embedded #body { scroll-margin-top: 110px; }
+  .embedded nav, .embedded .card { background: #F8F9FA; } /* the app's white */
+
+  /* One column (a phone): the index sits above the topic, in the flow. Sticky there, scrolling
+     pushes it down by its offset (105px embedded) and over the topic, since a sticky box keeps
+     its place in the flow and the topic does not move for it. Last, so it wins over nav's rule. */
+  @media (max-width: 760px) { nav, .embedded nav { position: static; max-height: none; overflow: visible; } }
 </style>
 </head>
 <body>
@@ -131,10 +181,27 @@
   // in their account and never in the URL, so this page only reads it: no switcher, and no lang
   // written to the address bar.
   var HOST = window.StatzHelpHost || null;
+
+  // Each method topic's example, rendered by the build from the core (null without the core):
+  // { labels: { <lang>: {heading, predictor, ...} }, topics: { <id>: { <lang>: {prose, predictors,
+  // responses, table} } } }. Here and not in the runtime, so the panel's bundle does not carry it.
+  var EXAMPLES = /*__EXAMPLES__*/ null;
+  // The Quick start (stage 4), built from quickstart/ (null without it): { labels: { <lang>:
+  // {subtitle, index, intro, practice} }, order: [<id>], numbered: { <id>: bool }, steps: { <id>:
+  // { <lang>: {title, html, image} } } }. Page only, as the examples.
+  var QUICKSTART = /*__QUICKSTART__*/ null;
   if (HOST) document.getElementById('statz-help-root').className = 'embedded';
 
   var params = new URLSearchParams(location.search);
-  var state = { lang: pickLang(), topic: params.get('topic') || '' };
+  var state = { lang: pickLang(), topic: params.get('topic') || '', mode: pickMode() };
+
+  // Which view: the Quick start with section=quickstart, the topics otherwise. A topic wins over
+  // any section, as on the host's page, where a topic always shows Methods.
+  function pickMode() {
+    return QUICKSTART && params.get('section') === 'quickstart' && !params.get('topic') ? 'quickstart' : 'methods';
+  }
+  // The host's title (or this page's own), shown again when no topic is open.
+  var BASE_TITLE = document.title;
 
   function pickLang() {
     var asked = params.get('lang');
@@ -150,14 +217,40 @@
 
   function t() { return UI[state.lang]; }
 
-  // Rewrites only this page's own parameters and keeps the rest (a host's debug_mode, say).
-  function syncUrl() {
+  // The query for a topic (or none): only this page's own parameters change, the rest stay (a
+  // host's section or debug_mode, say). from_topic is the Practice section's way back, which a
+  // topic's own address has no use for. With no topic it stays: in the app this page also runs,
+  // hidden, while the Practice section shows, and its URL must keep the way back.
+  function queryFor(topic) {
     var next = new URLSearchParams(location.search);
-    if (state.topic) next.set('topic', state.topic); else next.delete('topic');
+    if (topic) { next.set('topic', topic); next.delete('from_topic'); next.delete('from_section'); } else next.delete('topic');
     if (!HOST) next.set('lang', state.lang);
-    var query = next.toString();
-    history.replaceState(history.state, '', location.pathname + (query ? '?' + query : '') + location.hash);
+    return next.toString();
   }
+
+  function syncUrl() {
+    var query = queryFor(state.topic);
+    history.replaceState(history.state, '', location.pathname + (query ? '?' + query : '') + location.hash);
+    lastSearch = location.search;
+  }
+
+  // The host can change the URL without loading the page again: in the app, "Go to page help"
+  // from the help page itself (Practice's "Back to help" → ?section=methods&topic=anova) only
+  // rewrites the address. So the page follows the URL, not just the one it loaded with. There is
+  // no event for a pushState, hence the light poll (one string comparison); popstate makes the
+  // browser's Back immediate.
+  var lastSearch = location.search;
+  function followUrl() {
+    if (location.search === lastSearch) return;
+    lastSearch = location.search;
+    params = new URLSearchParams(location.search);
+    var next = { lang: pickLang(), topic: params.get('topic') || '', mode: pickMode() };
+    if (next.lang === state.lang && next.topic === state.topic && next.mode === state.mode) return;
+    state.lang = next.lang; state.topic = next.topic; state.mode = next.mode;
+    render();
+  }
+  window.addEventListener('popstate', followUrl);
+  setInterval(followUrl, 300);
 
   function renderLangs() {
     var box = document.getElementById('langs');
@@ -176,6 +269,7 @@
   function renderIndex() {
     var nav = document.getElementById('index');
     nav.textContent = '';
+    if (state.mode === 'quickstart') return renderStepsIndex(nav);
     var topics = window.StatzHelp.listTopics(state.lang);
     var groups = {};
     topics.forEach(function (topic) {
@@ -190,57 +284,235 @@
       h.textContent = t().categories[category];
       nav.appendChild(h);
       group.forEach(function (topic) {
-        var b = document.createElement('button');
-        b.type = 'button';
-        b.textContent = topic.title;
-        if (topic.id === state.topic) b.setAttribute('aria-current', 'true');
-        b.addEventListener('click', function () { state.topic = topic.id; render(); });
-        nav.appendChild(b);
+        // A real link, so a search engine can follow it (they read hrefs, they do not click) and
+        // a reader can open it in a new tab. A plain click still opens the topic here, at once.
+        var a = document.createElement('a');
+        a.href = location.pathname + '?' + queryFor(topic.id);
+        a.textContent = topic.title;
+        if (topic.id === state.topic) a.setAttribute('aria-current', 'page');
+        a.addEventListener('click', function (e) {
+          if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+          e.preventDefault();
+          state.topic = topic.id; render();
+          showTopicTop();
+        });
+        nav.appendChild(a);
       });
     });
+    revealCurrent(nav);
+  }
+
+  // A topic opened from a click starts at its top: the article's scroll from the previous topic
+  // would open the new one in its middle. Unless the article's top already sits in the upper third
+  // of the screen, below the host's Header when embedded, so a click near the top does not make the
+  // page jump. Above that band, the old topic was scrolled; below it, a phone, where the index sits
+  // above the article and the topic would open out of sight.
+  function showTopicTop() {
+    var article = document.getElementById('body');
+    if (!article.getBoundingClientRect || !article.scrollIntoView) return;
+    var top = article.getBoundingClientRect().top;
+    var header = HOST ? 105 : 0;
+    var height = window.innerHeight || 0;
+    if (top < header || (height && top > header + height / 3)) article.scrollIntoView();
+  }
+
+  // The index scrolls inside its box on desktop: a topic opened from a link (the panel's "See all
+  // topics") may sit below its fold. Only the index scrolls, and only when the topic is hidden.
+  function revealCurrent(nav) {
+    var current = nav.querySelector && nav.querySelector('[aria-current="page"]');
+    if (!current || nav.scrollHeight <= nav.clientHeight) return;
+    var top = current.offsetTop, bottom = top + current.offsetHeight;
+    if (top < nav.scrollTop || bottom > nav.scrollTop + nav.clientHeight) {
+      nav.scrollTop = Math.max(0, top - nav.clientHeight / 2);
+    }
+  }
+
+  function card(className) {
+    var section = document.createElement('section');
+    section.className = 'card' + (className ? ' ' + className : '');
+    return section;
+  }
+
+  // ---- The Quick start ----------------------------------------------------------------------
+
+  // A step's title with its number; the steps after the numbered ones (the AI block) have none.
+  function stepTitles() {
+    var n = 0, titles = {};
+    QUICKSTART.order.forEach(function (id) {
+      var title = QUICKSTART.steps[id][state.lang].title;
+      titles[id] = QUICKSTART.numbered[id] ? (++n) + '. ' + title : title;
+    });
+    return titles;
+  }
+
+  function renderStepsIndex(nav) {
+    nav.appendChild(el('h2', QUICKSTART.labels[state.lang].index));
+    var titles = stepTitles();
+    QUICKSTART.order.forEach(function (id) {
+      // An anchor on this same screen: the browser scrolls to the card, and the address keeps it.
+      var a = el('a', titles[id]);
+      a.href = '#step-' + id;
+      nav.appendChild(a);
+    });
+  }
+
+  function renderSteps(article) {
+    var L = QUICKSTART.labels[state.lang];
+    document.title = L.subtitle + ' - Stat-z';
+    article.innerHTML = '';
+    var intro = article.appendChild(card('qs-intro intro'));
+    intro.appendChild(el('p', L.intro));
+    // Embedded, the practice spreadsheet is one link away; back from Practice returns here.
+    if (HOST) {
+      var p = intro.appendChild(document.createElement('p'));
+      var a = el('a', L.practice);
+      a.href = practiceHref('from_section', 'quickstart');
+      p.appendChild(a);
+    }
+    var titles = stepTitles();
+    QUICKSTART.order.forEach(function (id) {
+      var step = QUICKSTART.steps[id][state.lang];
+      var section = article.appendChild(card('step'));
+      section.id = 'step-' + id;
+      var h = el('h2', titles[id]); h.className = 'topic-title';
+      section.appendChild(h);
+      var box = document.createElement('div');
+      box.className = 'statz-help';
+      // Built from Markdown with every authored character escaped, as the topics.
+      box.innerHTML = step.html;
+      section.appendChild(box);
+      if (step.image) {
+        var img = document.createElement('img');
+        img.src = step.image.src;
+        img.alt = step.image.alt;
+        img.loading = 'lazy';
+        section.appendChild(img);
+      }
+    });
+    // Opened at a step (a shared #step-… link): the cards did not exist when the browser looked.
+    var target = location.hash && document.getElementById(location.hash.slice(1));
+    if (target && target.scrollIntoView) target.scrollIntoView();
+  }
+
+  // The Practice section's address, from this one: no topic (a topic would show Methods), the
+  // visitor's lang kept, and the way back for Practice's "Back to help" (dev-docs/pages/HELP.md).
+  function practiceHref(key, value) {
+    var next = new URLSearchParams(location.search);
+    next.delete('topic');
+    next.delete('from_topic');
+    next.delete('from_section');
+    next.set('section', 'practice');
+    next.set(key, value);
+    return location.pathname + '?' + next.toString();
   }
 
   function renderBody() {
     var article = document.getElementById('body');
+    if (state.mode === 'quickstart') return renderSteps(article);
     if (!state.topic) {
+      document.title = BASE_TITLE;
       article.innerHTML = '';
-      var intro = document.createElement('div');
-      intro.className = 'intro';
+      var intro = article.appendChild(card('intro'));
       intro.appendChild(el('p', t().pick));
       intro.appendChild(el('p', t().about));
-      article.appendChild(intro);
       return;
     }
     if (!window.StatzHelp.hasTopic(state.topic, state.lang)) {
+      document.title = BASE_TITLE;
       article.innerHTML = '';
-      article.appendChild(el('p', t().missing));
+      article.appendChild(card()).appendChild(el('p', t().missing));
       return;
     }
     var title = window.StatzHelp.getTopicTitle(state.topic, state.lang);
     var category = window.StatzHelp.getTopicCategory(state.topic);
     window.StatzHelp.getTopicHTML(state.topic, state.lang).then(function (html) {
       article.innerHTML = '';
+      var topic = article.appendChild(card('topic'));
       var h = el('h2', title); h.className = 'topic-title';
-      article.appendChild(h);
+      topic.appendChild(h);
       if (category) {
         var c = el('div', t().categories[category] || category); c.className = 'crumb';
-        article.appendChild(c);
+        topic.appendChild(c);
       }
       var box = document.createElement('div');
       box.className = 'statz-help';
       // The bundle's HTML is generated by the build from Markdown, with all authored text escaped
       // at that point; nothing here comes from a URL or from a reader.
       box.innerHTML = html;
-      article.appendChild(box);
+      topic.appendChild(box);
+      var example = renderExample(state.topic);
+      if (example) article.appendChild(example);
       document.title = title + ' - Stat-z';
     });
+  }
+
+  function renderExample(id) {
+    var byLang = EXAMPLES && EXAMPLES.topics[id];
+    var ex = byLang && byLang[state.lang];
+    if (!ex) return null;
+    var L = EXAMPLES.labels[state.lang];
+    var section = card('example statz-help');
+    section.appendChild(el('h2', L.heading));
+    var prose = document.createElement('div');
+    // Built from Markdown with every authored character escaped, as the topic's body.
+    prose.innerHTML = ex.prose;
+    section.appendChild(prose);
+
+    // A concept read in a method's table (stage 5) links to that method: a real link, as the
+    // index's, and a plain click opens it here, from its top.
+    if (ex.sameAs && window.StatzHelp.hasTopic(ex.sameAs, state.lang)) {
+      var same = document.createElement('p');
+      same.className = 'same-as';
+      same.appendChild(document.createTextNode(L.sameAs + ' '));
+      var method = el('a', window.StatzHelp.getTopicTitle(ex.sameAs, state.lang));
+      method.href = location.pathname + '?' + queryFor(ex.sameAs);
+      method.addEventListener('click', function (e) {
+        if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+        e.preventDefault();
+        state.topic = ex.sameAs; render();
+        showTopicTop();
+      });
+      same.appendChild(method);
+      section.appendChild(same);
+    }
+
+    var roles = document.createElement('p');
+    roles.className = 'roles';
+    [[ex.predictors, L.predictor, L.predictors], [ex.responses, L.response, L.responses]]
+      .forEach(function (role) {
+        if (!role[0].length) return;
+        if (roles.childNodes.length) roles.appendChild(document.createTextNode(' · '));
+        roles.appendChild(el('b', (role[0].length > 1 ? role[2] : role[1]) + ': '));
+        roles.appendChild(document.createTextNode(role[0].join(', ')));
+      });
+    section.appendChild(roles);
+
+    var table = document.createElement('div');
+    table.className = 'example-table';
+    // The core's exporter, at build time: the Element's own table, its values escaped there.
+    table.innerHTML = ex.table;
+    section.appendChild(table);
+
+    // Embedded in the app, the Practice section is one link away; a real link, as the index.
+    // No topic (a topic would show Methods instead), but from_topic: the Practice section's
+    // "Back to help" returns to this topic rather than to the hub (dev-docs/pages/HELP.md).
+    if (HOST) {
+      var p = document.createElement('p');
+      p.className = 'practice';
+      var a = el('a', L.practice);
+      a.href = practiceHref('from_topic', id);
+      p.appendChild(a);
+      section.appendChild(p);
+    }
+    return section;
   }
 
   function el(tag, text) { var n = document.createElement(tag); n.textContent = text; return n; }
 
   function render() {
     document.documentElement.lang = state.lang.replace('_', '-');
-    document.getElementById('subtitle').textContent = t().subtitle;
+    document.getElementById('subtitle').textContent =
+      state.mode === 'quickstart' ? QUICKSTART.labels[state.lang].subtitle : t().subtitle;
     renderLangs();
     renderIndex();
     renderBody();

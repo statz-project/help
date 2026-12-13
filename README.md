@@ -69,7 +69,8 @@ One build, one content set, three outputs:
 a language switcher and a topic body. It carries the same runtime the panel uses, so the page and
 the in-app help can never disagree about what a topic says.
 
-It is entirely self-contained — no CDN, no web fonts, no fetch — which a test enforces. Open it
+It is self-contained — no CDN, no web fonts, no fetch — which a test enforces; the Quick start's
+images, by URL, are the one exception, and without them the page still reads as text. Open it
 from a `file://` path to check a change before publishing, host it on any static host, or drop it
 in an iframe.
 
@@ -82,6 +83,35 @@ to `pt_br`; with no topic it shows the index. Selecting a topic rewrites the URL
 is always a shareable link to what is on screen. Only `topic` and `lang` are rewritten; any other
 parameter is kept.
 
+The index's entries are real links (`<a href="?topic=…">`), so a search engine finds every topic;
+search engines follow hrefs, they do not click. A plain click still opens the topic in place, with
+no reload, and puts its title in the tab; Ctrl, Cmd, Shift or the middle button leave it to the
+browser, which opens a new tab. On a phone (760px or less) the index sits above the topic and is
+not sticky, so it never slides over it.
+
+Every topic ends with a fifth section, "Example with the practice spreadsheet" (in each language):
+how to read the table of its example, with no number in it. The lint refuses a topic without it. The build runs that example
+through the core (`core/scripts/dev/practice-run.mjs`, `practiceExampleView`) and puts the prose,
+the columns by role and the Element's own table into the page, below the topic. Only the page: the
+panel's bundle keeps the four sections. The build refuses a topic list that differs from the
+core's `PRACTICE_EXAMPLES`; without the core alongside, it warns and the page has no examples.
+The example is a card of its own below the topic's, so a reader coming from the panel sees where
+the page adds to it; embedded, its link to Practice carries `from_topic`, which the host's "Back to
+help" uses to return to the topic. A concept read in a method's table (the core's
+`PRACTICE_SAME_AS`: the p-value in the t-test's, say) shows, below its prose, "The same table,
+read for the method:" and a real link to that method's topic.
+
+With `section=quickstart` (and no `topic`, which always wins) the page shows the Quick start
+instead: an intro card, then one card per step, `#step-<id>`, with the index linking to each. The
+text lives in `quickstart/<step>/<lang>.md`: front matter `id`, `lang`, `title` and `status`,
+then Markdown with no heading (the title is the card's), at most 120 words (the AI block, 170).
+The order is `QUICKSTART_STEPS` then `QUICKSTART_AFTER` in `scripts/templates.mjs`; the first are
+numbered, the last are not. A step's image, when `quickstart/images.json` has one
+(`{ "<step>": { "<lang>": { "src": "https://…", "alt": "…" } } }`), shows below its text; it is the
+one thing the page loads from outside. A step must be published in every language or in none; the
+build refuses the rest. Page only, as the examples; embedded, the intro links to Practice with
+`from_section=quickstart`, the way back.
+
 ### Embedded in the app
 
 A page that embeds this one sets, before the page's script runs:
@@ -91,7 +121,8 @@ A page that embeds this one sets, before the page's script runs:
 The host then owns the language: the page reads the URL's `lang`, then the host's, then the browser,
 shows no language switcher, and never writes `lang` into the URL. It also drops its own "Stat-z"
 title, keeping only the subtitle, since the host's header already names the app; and its sticky
-index clears an 85px floating bar. Stat-z's `help` page does this,
+index clears an 85px floating bar. In Bubble the HTML element clips its content (`overflow:
+hidden`), which would make it the index's sticky box; the page sets it back to visible. Stat-z's `help` page does this,
 because its visitors carry the language in `lang` and its signed-in users in their account, never in
 the URL (`dev-docs/pages/AUTHENTICATE.md`, "Language across pages").
 

@@ -21,3 +21,9 @@ Bold below the alpha means the groups are not all alike, without naming which. W
 ## When to be suspicious
 
 Stat-z picks this test when at least one group fails the normality check. Working on ranks, it detects shifts between groups well, but it gets confused when groups share a median and differ mainly in spread — read each group's median and IQR before describing the result.
+
+## Example with the practice spreadsheet
+
+One column per area, and the minutes walked in the bold row. The minutes are skewed, so Stat-z compares the areas by rank with Kruskal-Wallis instead of ANOVA. A significant p-value says at least one area sits apart; the footer names the pairs that differ, from Dunn's comparisons.
+
+Median ± IQR describes each area; Mean ± SD comes right below it, for comparison. The mean sits above the median when a few people walked far more than the rest of their group. The n row gives the number of people in each area. All three come from Statistics (by group), in the Element's options.

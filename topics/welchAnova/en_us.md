@@ -21,3 +21,7 @@ It reads as in ANOVA: bold below the alpha means the groups are not all alike, w
 ## When to be suspicious
 
 Stat-z gets here when the groups pass the normality check but their variances differ — which is often a finding in itself rather than a technicality: groups with very different spreads sometimes tell a more interesting story than a comparison of means. It is worth reading the standard deviations in the table before concluding from the p-value.
+
+## Example with the practice spreadsheet
+
+One column per area, and the distance to a park in the bold row. Look at the standard deviations: they grow from urban to rural, so the variances are unequal and Stat-z runs Welch's ANOVA, which does not assume them equal. The p-value says the areas' means differ; the footer lists which pairs, from the Games-Howell comparisons.

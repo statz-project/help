@@ -21,3 +21,9 @@ En negrita por debajo del alfa indica un cambio sistemático en un sentido. Solo
 ## Cuándo desconfiar
 
 Un p no significativo junto a muchos casos concordantes suele reflejar pocos discordantes, no estabilidad demostrada. Con pocos discordantes Stat-z calcula la probabilidad exacta; por encima de eso usa la aproximación con corrección de continuidad.
+
+## Ejemplo con la hoja de práctica
+
+Las mismas personas respondiendo la misma pregunta en dos visitas: si caminan 150 minutos por semana. Cada columna es una visita, y sus porcentajes son de esa visita. McNemar mira solo a las personas cuya respuesta cambió y pregunta si más cambiaron en un sentido que en el otro: aquí, muchas más personas empezaron a caminar de las que dejaron.
+
+La n indica el número de personas que respondieron en los dos momentos: si una persona respondió en el primero y no en el segundo, queda fuera del análisis, pues no hay cómo comparar su antes y después.

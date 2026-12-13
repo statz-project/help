@@ -8,7 +8,7 @@ status: published
 
 ## What this test answers
 
-It measures whether two numeric variables rise together, using the rank order of the values rather than the values themselves. It detects any **monotonic** relationship, not just a linear one.
+It measures whether two numeric variables rise together, using the rank order of the values rather than the values themselves. It detects any **monotonic** relationship, not just a linear one. The coefficient also runs from −1 to +1: near +1, as one rises the other tends to rise too; near −1, as one rises the other tends to fall; near 0, there is no monotonic relationship.
 
 ## What the null hypothesis claims
 
@@ -21,3 +21,7 @@ It reads as Pearson does — p for the evidence, coefficient for the magnitude �
 ## When to be suspicious
 
 Stat-z picks Spearman when at least one of the two variables fails the normality check. Working on ranks makes it resistant to extreme values, but it also discards magnitude: two samples with the same ordering and very different scales give the same coefficient.
+
+## Example with the practice spreadsheet
+
+The minutes walked are skewed, so Stat-z correlates their ranks with Spearman instead of Pearson. Read r as with Pearson: here it is negative, as the pressure at visit 3 falls when the minutes rise. n counts the people with both values, one fewer than the spreadsheet, as one participant missed visit 3.

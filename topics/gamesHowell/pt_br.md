@@ -16,8 +16,12 @@ Para cada par, que os dois grupos têm a mesma média — a mesma hipótese de T
 
 ## Como ler o p-valor aqui
 
-A leitura é a de Tukey: um p corrigido por linha. Como cada par usa a própria dispersão, um par de grupos homogêneos pode ficar significativo aqui e não em Tukey, e um par que inclua um grupo muito disperso pode ficar mais conservador.
+A leitura é a de Tukey: um p corrigido por par. Como cada par usa a própria dispersão, um par de grupos homogêneos pode ficar significativo aqui e não em Tukey, e um par que inclua um grupo muito disperso pode ficar mais conservador.
 
 ## Quando desconfiar
 
-A tabela só aparece após uma ANOVA de Welch significativa. Se as variâncias forem de fato semelhantes, o Stat-z nem chega aqui — teria escolhido ANOVA e Tukey. Ver esta tabela é, por si só, um sinal de que os grupos diferem em dispersão.
+As comparações só aparecem após uma ANOVA de Welch significativa. Se as variâncias forem de fato semelhantes, o Stat-z nem chega aqui — teria escolhido ANOVA e Tukey. Ver essas comparações é, por si só, um sinal de que os grupos diferem em dispersão.
+
+## Exemplo com a planilha de prática
+
+Este é o exemplo da ANOVA de Welch: as áreas nas colunas e a distância até um parque na linha em negrito, cuja dispersão cresce da área urbana à rural. Com variâncias desiguais, o Stat-z compara os pares com Games-Howell no lugar de Tukey; o rodapé lista os pares que diferem, cada um com o seu p-valor.

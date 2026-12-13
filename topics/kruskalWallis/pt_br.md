@@ -21,3 +21,9 @@ Em negrito abaixo do alfa, indica que os grupos não são todos iguais, sem apon
 ## Quando desconfiar
 
 O Stat-z escolhe este teste quando ao menos um grupo falha no teste de normalidade. Por trabalhar com postos, ele detecta bem deslocamentos entre grupos, mas confunde-se quando os grupos têm a mesma mediana e dispersões muito diferentes — leia a mediana e o IQR de cada grupo antes de descrever o resultado.
+
+## Exemplo com a planilha de prática
+
+Uma coluna por área, e os minutos de caminhada na linha em negrito. Os minutos são assimétricos, então o Stat-z compara as áreas por postos com Kruskal-Wallis no lugar da ANOVA. Um p-valor significativo diz que ao menos uma área se afasta das outras; o rodapé nomeia os pares que diferem, pelas comparações de Dunn.
+
+Mediana ± IQR descreve cada área; Média ± DP vem logo abaixo, para comparar. A média fica acima da mediana quando algumas pessoas caminharam muito mais que as demais do grupo. A linha n dá o número de pessoas em cada área. As três vêm de Estatísticas (por grupo), nas opções do Elemento.

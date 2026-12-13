@@ -21,3 +21,7 @@ Um teste nunca prova a hipótese nula. "Não significativo" quer dizer que os da
 ## Quando desconfiar
 
 Desconfie de conclusões redigidas como "os grupos são iguais" a partir de um p alto. O que se pode afirmar é que a diferença, se existir, não foi detectável com esta amostra.
+
+## Exemplo com a planilha de prática
+
+É o exemplo do teste exato de Fisher. A sua hipótese nula é que um evento adverso é tão frequente em um grupo quanto no outro, e o p-valor responde a ela. Aqui o p fica acima do alfa e não está em negrito: os dados não trouxeram evidência suficiente contra a hipótese nula. Isso não mostra que os grupos são iguais: a diferença observada (houve mais eventos adversos no grupo intervenção) pode ser devida ao acaso, e a tabela também não consegue descartá-la.
